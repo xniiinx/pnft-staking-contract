@@ -1,0 +1,12 @@
+
+.anchor
+.DS_Store
+target/debug
+target/release
+target/sbf-solana-solana
+**/*.rs.bk
+node_modules
+test-ledger
+key.json
+deploy.json
+target/*.*
