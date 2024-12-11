@@ -10,6 +10,7 @@ import {
   unlockPnft,
   getUserInfo,
   getAllDeposits,
+  claimReward,
 } from './scripts';
 
 // program.version('0.0.1');
@@ -103,6 +104,29 @@ programCommand('unlock')
     );
   });
 
+programCommand('claim')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  .option('-m, --mint <string>')
+  .option('-o, --owner <string>') // nft owner address if force unstaking from admin
+  .action(async (directory, cmd) => {
+    const { env, keypair, rpc, mint, owner } = cmd.opts();
+
+    console.log('Solana Cluster:', env);
+    console.log('Keypair Path:', keypair);
+    console.log('RPC URL:', rpc);
+
+    await setClusterConfig(env, keypair, rpc);
+    if (mint === undefined) {
+      console.log('Error token amount Input');
+      return;
+    }
+
+    await claimReward(
+      new PublicKey(mint),
+      !owner ? undefined : new PublicKey(owner)
+    );
+  });
+
 programCommand('user-status')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   .option('-a, --user_address <string>')
@@ -155,8 +179,8 @@ function programCommand(name: string) {
       .option(
         '-r, --rpc <string>',
         'Solana cluster RPC name',
-        // 'https://devnet.helius-rpc.com/?api-key=44b7171f-7de7-4e68-9d08-eff1ef7529bd'
-        'https://flashy-cosmological-pallet.solana-mainnet.quiknode.pro/86e2f4bc350a6fb8dbcb110df4d030a205455f70/'
+        'https://devnet.helius-rpc.com/?api-key=44b7171f-7de7-4e68-9d08-eff1ef7529bd'
+        // 'https://flashy-cosmological-pallet.solana-mainnet.quiknode.pro/86e2f4bc350a6fb8dbcb110df4d030a205455f70/'
       )
       // .option('-r, --rpc <string>', 'Solana cluster RPC name', 'https://mainnet.helius-rpc.com/?api-key=99c6d984-537e-4569-955b-5e4703b73c0d')
       .option(

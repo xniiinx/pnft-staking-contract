@@ -6,6 +6,8 @@ pub enum StakingError {
     InvalidAdmin,
     #[msg("Reward token mint incorrect")]
     InvalidRewardMint,
+    #[msg("Reward vault balance insufficient")]
+    InsufficientRewardBalance,
     #[msg("Metadata address is invalid")]
     InvalidMetadata,
     #[msg("Collection is invalid")]

@@ -9,7 +9,10 @@ import {
 } from '@solana/web3.js';
 import { Wallet } from '@coral-xyz/anchor';
 
-import { TOKEN_PROGRAM_ID } from '@solana/spl-token';
+import {
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_PROGRAM_ID,
+} from '@solana/spl-token';
 import { PROGRAM_ID as TOKEN_AUTH_RULES_ID } from '@metaplex-foundation/mpl-token-auth-rules';
 
 import {
@@ -23,6 +26,7 @@ import {
 import {
   GLOBAL_AUTHORITY_SEED,
   NFT_DEPOSIT_SEED,
+  REWARD_MINT,
   USER_POOL_SEED,
 } from './constant';
 import { NFT_DEPOSIT_SIZE, NftDeposit } from './types';
@@ -36,12 +40,18 @@ export const createInitializeTx = async (
     program.programId
   );
   console.log('globalPool: ', globalPool.toBase58());
+  const rewardVault = await getAssociatedTokenAccount(globalPool, REWARD_MINT);
+  console.log('rewardVault: ', rewardVault.toBase58());
 
   const tx = await program.methods
     .initialize()
     .accounts({
       admin,
       globalPool,
+      rewardMint: REWARD_MINT,
+      rewardVault,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
       systemProgram: SystemProgram.programId,
       rent: SYSVAR_RENT_PUBKEY,
     })
@@ -186,6 +196,12 @@ export const createUnlockPnftTx = async (
     program.programId
   );
 
+  const rewardVault = await getAssociatedTokenAccount(globalPool, REWARD_MINT);
+  const userRewardAccount = await getAssociatedTokenAccount(
+    userAddress,
+    REWARD_MINT
+  );
+
   const [userPool] = PublicKey.findProgramAddressSync(
     [Buffer.from(USER_POOL_SEED), userAddress.toBytes()],
     program.programId
@@ -220,6 +236,9 @@ export const createUnlockPnftTx = async (
       payer: wallet.publicKey,
       user: userAddress,
       globalPool,
+      rewardMint: REWARD_MINT,
+      rewardVault,
+      userRewardAccount,
       userPool: userPool,
       tokenMint: nftMint,
       depositState,
@@ -230,8 +249,79 @@ export const createUnlockPnftTx = async (
       authRules: MPL_DEFAULT_RULE_SET,
       sysvarInstructions: SYSVAR_INSTRUCTIONS_PUBKEY,
       tokenProgram: TOKEN_PROGRAM_ID,
+      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
       tokenMetadataProgram: METAPLEX,
       authRulesProgram: TOKEN_AUTH_RULES_ID,
+      systemProgram: SystemProgram.programId,
+    })
+    .transaction();
+
+  tx.add(txId);
+
+  tx.feePayer = wallet.publicKey;
+  tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash;
+
+  const txData = await wallet.signTransaction(tx);
+
+  return txData.serialize({ requireAllSignatures: false });
+};
+
+export const createClaimRewardTx = async (
+  wallet: Wallet, // Owner or admin
+  nftMint: PublicKey,
+  program: anchor.Program,
+  connection: Connection,
+  user?: PublicKey,
+  stakedSeed?: number // Seed finding may take long time
+) => {
+  const userAddress = user ? user : wallet.publicKey;
+
+  const [globalPool] = PublicKey.findProgramAddressSync(
+    [Buffer.from(GLOBAL_AUTHORITY_SEED)],
+    program.programId
+  );
+
+  const rewardVault = await getAssociatedTokenAccount(globalPool, REWARD_MINT);
+  const userRewardAccount = await getAssociatedTokenAccount(
+    userAddress,
+    REWARD_MINT
+  );
+
+  const [userPool] = PublicKey.findProgramAddressSync(
+    [Buffer.from(USER_POOL_SEED), userAddress.toBytes()],
+    program.programId
+  );
+
+  const seed = stakedSeed
+    ? stakedSeed
+    : await findSeedFromMint(nftMint, userAddress, program);
+
+  if (!seed) {
+    throw 'could not find staked pda seed';
+  }
+
+  const depositState = await findNftDepositKey(
+    nftMint,
+    seed,
+    program.programId
+  );
+
+  const tx = new Transaction();
+
+  const txId = await program.methods
+    .claimReward(new anchor.BN(seed))
+    .accounts({
+      payer: wallet.publicKey,
+      user: userAddress,
+      globalPool,
+      rewardMint: REWARD_MINT,
+      rewardVault,
+      userRewardAccount,
+      userPool: userPool,
+      tokenMint: nftMint,
+      depositState,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
       systemProgram: SystemProgram.programId,
     })
     .transaction();
@@ -368,6 +458,7 @@ export const findAllDeposits = async (
     data.mint = data.mint.toBase58();
     data.owner = data.owner.toBase58();
     data.stakedTime = data.stakedTime.toNumber();
+    data.lastClaimed = data.lastClaimed.toNumber();
     data.seed = data.seed.toNumber();
     return {
       key: poolAcc.pubkey.toBase58(),

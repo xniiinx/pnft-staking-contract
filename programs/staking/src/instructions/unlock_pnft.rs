@@ -144,6 +144,7 @@ pub fn unlock_pnft_handler(ctx: Context<UnlockPNFT>, _seed: u64) -> Result<()> {
 
     let timestamp = Clock::get()?.unix_timestamp;
     let reward = deposit_state.get_reward(timestamp);
+    msg!("{} reward generated", reward);
 
     let cpi_accounts = Transfer {
         from: ctx.accounts.reward_vault.to_account_info(),

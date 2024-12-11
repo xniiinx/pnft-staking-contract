@@ -49,8 +49,10 @@ impl NftDeposit {
     pub const DATA_SIZE: usize = 8 + std::mem::size_of::<NftDeposit>();
 
     pub fn get_reward(&mut self, now: i64) -> u64 {
-        self.last_claimed = now;
         let reward = (now - self.last_claimed) / DAY;
+        if reward > 0 {
+            self.last_claimed = now;
+        }
         reward as u64
     }
 }

@@ -5,14 +5,14 @@ seeds = false
 skip-lint = false
 
 [programs.devnet]
-staking = "AEaHDXCFHvynWyLipni6trS4DcCbiq6EjevjsHrAPHxu"
+staking = "FUvCpZvXfFEDPA8hYxDu9HJWRHWc2gJXAqgTSK7JfRJe"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
 cluster = "Devnet"
-wallet = "/home/root/fury/staking-sc/deploy.json"
+wallet = "/home/fury/staking-sc/deploy.json"
 
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"

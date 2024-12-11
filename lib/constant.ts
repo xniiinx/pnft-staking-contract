@@ -5,7 +5,8 @@ export const USER_POOL_SEED = 'user-pool';
 export const NFT_DEPOSIT_SEED = 'nft-deposit';
 
 export const PROGRAM_ID = new PublicKey(
-  'AEaHDXCFHvynWyLipni6trS4DcCbiq6EjevjsHrAPHxu'
+  // 'AEaHDXCFHvynWyLipni6trS4DcCbiq6EjevjsHrAPHxu'
+  'FUvCpZvXfFEDPA8hYxDu9HJWRHWc2gJXAqgTSK7JfRJe'
 );
 
 export const REWARD_MINT = new PublicKey(

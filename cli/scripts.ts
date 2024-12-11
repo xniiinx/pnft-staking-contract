@@ -21,6 +21,7 @@ import {
   getGlobalState,
   getUserState,
   findAllDeposits,
+  createClaimRewardTx,
 } from '../lib/scripts';
 
 let solConnection: Connection = null;
@@ -164,6 +165,22 @@ export const lockPnft = async (nftMint: PublicKey) => {
 export const unlockPnft = async (nftMint: PublicKey, owner?: PublicKey) => {
   try {
     const tx = await createUnlockPnftTx(
+      payer as Wallet,
+      nftMint,
+      program,
+      solConnection,
+      owner
+    );
+
+    await addAdminSignAndConfirm(tx);
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+export const claimReward = async (nftMint: PublicKey, owner?: PublicKey) => {
+  try {
+    const tx = await createClaimRewardTx(
       payer as Wallet,
       nftMint,
       program,

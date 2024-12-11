@@ -58,10 +58,6 @@ pub struct ClaimReward<'info> {
 
     pub token_program: Program<'info, Token>,
     pub associated_token_program: Program<'info, AssociatedToken>,
-    /// CHECK intstruction will fail if wrong program is supplied
-    pub token_metadata_program: AccountInfo<'info>,
-    /// CHECK intstruction will fail if wrong program is supplied
-    pub auth_rules_program: AccountInfo<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -97,6 +93,11 @@ pub fn claim_reward_handler(ctx: Context<ClaimReward>, _seed: u64) -> Result<()>
 
     let timestamp = Clock::get()?.unix_timestamp;
     let reward = deposit_state.get_reward(timestamp);
+    msg!("{} reward generated", reward);
+
+    if ctx.accounts.reward_vault.amount < reward {
+        return Err(StakingError::InsufficientRewardBalance.into());
+    }
 
     let cpi_accounts = Transfer {
         from: ctx.accounts.reward_vault.to_account_info(),

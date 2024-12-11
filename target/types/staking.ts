@@ -384,22 +384,6 @@ export type Staking = {
           "isSigner": false
         },
         {
-          "name": "tokenMetadataProgram",
-          "isMut": false,
-          "isSigner": false,
-          "docs": [
-            "CHECK intstruction will fail if wrong program is supplied"
-          ]
-        },
-        {
-          "name": "authRulesProgram",
-          "isMut": false,
-          "isSigner": false,
-          "docs": [
-            "CHECK intstruction will fail if wrong program is supplied"
-          ]
-        },
-        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
@@ -500,36 +484,41 @@ export type Staking = {
     },
     {
       "code": 6002,
+      "name": "InsufficientRewardBalance",
+      "msg": "Reward vault balance insufficient"
+    },
+    {
+      "code": 6003,
       "name": "InvalidMetadata",
       "msg": "Metadata address is invalid"
     },
     {
-      "code": 6003,
+      "code": 6004,
       "name": "InvalidCollection",
       "msg": "Collection is invalid"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "MetadataCreatorParseError",
       "msg": "Can not parse creators in metadata"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "LackVaultBalance",
       "msg": "Insufficient Reward Vault Balance"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "InvalidOwner",
       "msg": "NFT Owner key mismatch"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "InvalidNFTAddress",
       "msg": "No Matching NFT to withdraw"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "DisabledReward",
       "msg": "Reward is disabled"
     }
@@ -922,22 +911,6 @@ export const IDL: Staking = {
           "isSigner": false
         },
         {
-          "name": "tokenMetadataProgram",
-          "isMut": false,
-          "isSigner": false,
-          "docs": [
-            "CHECK intstruction will fail if wrong program is supplied"
-          ]
-        },
-        {
-          "name": "authRulesProgram",
-          "isMut": false,
-          "isSigner": false,
-          "docs": [
-            "CHECK intstruction will fail if wrong program is supplied"
-          ]
-        },
-        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
@@ -1038,36 +1011,41 @@ export const IDL: Staking = {
     },
     {
       "code": 6002,
+      "name": "InsufficientRewardBalance",
+      "msg": "Reward vault balance insufficient"
+    },
+    {
+      "code": 6003,
       "name": "InvalidMetadata",
       "msg": "Metadata address is invalid"
     },
     {
-      "code": 6003,
+      "code": 6004,
       "name": "InvalidCollection",
       "msg": "Collection is invalid"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "MetadataCreatorParseError",
       "msg": "Can not parse creators in metadata"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "LackVaultBalance",
       "msg": "Insufficient Reward Vault Balance"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "InvalidOwner",
       "msg": "NFT Owner key mismatch"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "InvalidNFTAddress",
       "msg": "No Matching NFT to withdraw"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "DisabledReward",
       "msg": "Reward is disabled"
     }

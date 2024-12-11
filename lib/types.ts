@@ -17,8 +17,9 @@ export interface NftDeposit {
   mint: PublicKey;
   owner: PublicKey;
   stakedTime: anchor.BN;
+  lastClaimed: anchor.BN;
   seed: anchor.BN;
   extra: anchor.BN;
 }
 
-export const NFT_DEPOSIT_SIZE = 104;
+export const NFT_DEPOSIT_SIZE = 112;

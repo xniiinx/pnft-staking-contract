@@ -9,7 +9,7 @@ use error::*;
 use instructions::*;
 use state::*;
 
-declare_id!("AEaHDXCFHvynWyLipni6trS4DcCbiq6EjevjsHrAPHxu");
+declare_id!("FUvCpZvXfFEDPA8hYxDu9HJWRHWc2gJXAqgTSK7JfRJe");
 
 #[program]
 pub mod staking {
