@@ -22,6 +22,7 @@ import {
   getUserState,
   findAllDeposits,
   createClaimRewardTx,
+  createRestakePnftTx,
 } from '../lib/scripts';
 
 let solConnection: Connection = null;
@@ -147,11 +148,12 @@ export const initializeUserPool = async () => {
   }
 };
 
-export const lockPnft = async (nftMint: PublicKey) => {
+export const lockPnft = async (nftMint: PublicKey, stakingPeriod: number) => {
   try {
     const tx = await createLockPnftTx(
       payer as Wallet,
       nftMint,
+      stakingPeriod,
       program,
       solConnection
     );
@@ -178,14 +180,29 @@ export const unlockPnft = async (nftMint: PublicKey, owner?: PublicKey) => {
   }
 };
 
-export const claimReward = async (nftMint: PublicKey, owner?: PublicKey) => {
+export const claimReward = async (nftMint: PublicKey) => {
   try {
     const tx = await createClaimRewardTx(
       payer as Wallet,
       nftMint,
       program,
       solConnection,
-      owner
+    );
+
+    await addAdminSignAndConfirm(tx);
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+export const restakePnft = async (nftMint: PublicKey, stakingPeriod: number) => {
+  try {
+    const tx = await createRestakePnftTx(
+      payer as Wallet,
+      nftMint,
+      stakingPeriod,
+      program,
+      solConnection
     );
 
     await addAdminSignAndConfirm(tx);

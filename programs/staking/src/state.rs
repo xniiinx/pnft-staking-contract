@@ -44,7 +44,7 @@ pub struct NftDeposit {
     pub last_claimed: i64,
     pub seed: u64, // offline timestamp used as PDA seed
     pub staking_period: i64, // 1, 2, 3 months
-    pub extra: u64, // tbh for extra setting
+    pub extra: u64, // tbd for extra setting
 }
 
 impl NftDeposit {

@@ -112,6 +112,7 @@ export const createInitUserTx = async (
 export const createLockPnftTx = async (
   wallet: Wallet,
   nftMint: PublicKey,
+  stakingPeriod: number, // 1, 2, 3 (months)
   program: anchor.Program,
   connection: Connection
 ) => {
@@ -151,7 +152,7 @@ export const createLockPnftTx = async (
   );
 
   const txId = await program.methods
-    .lockPnft(new anchor.BN(tsSeed))
+    .lockPnft(new anchor.BN(tsSeed), stakingPeriod)
     .accounts({
       user: userAddress,
       globalPool,
@@ -271,10 +272,9 @@ export const createClaimRewardTx = async (
   nftMint: PublicKey,
   program: anchor.Program,
   connection: Connection,
-  user?: PublicKey,
   stakedSeed?: number // Seed finding may take long time
 ) => {
-  const userAddress = user ? user : wallet.publicKey;
+  const userAddress = wallet.publicKey;
 
   const [globalPool] = PublicKey.findProgramAddressSync(
     [Buffer.from(GLOBAL_AUTHORITY_SEED)],
@@ -310,6 +310,76 @@ export const createClaimRewardTx = async (
 
   const txId = await program.methods
     .claimReward(new anchor.BN(seed))
+    .accounts({
+      payer: wallet.publicKey,
+      user: userAddress,
+      globalPool,
+      rewardMint: REWARD_MINT,
+      rewardVault,
+      userRewardAccount,
+      userPool: userPool,
+      tokenMint: nftMint,
+      depositState,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+      systemProgram: SystemProgram.programId,
+    })
+    .transaction();
+
+  tx.add(txId);
+
+  tx.feePayer = wallet.publicKey;
+  tx.recentBlockhash = (await connection.getLatestBlockhash()).blockhash;
+
+  const txData = await wallet.signTransaction(tx);
+
+  return txData.serialize({ requireAllSignatures: false });
+};
+
+export const createRestakePnftTx = async (
+  wallet: Wallet, // Owner or admin
+  nftMint: PublicKey,
+  stakingPeriod: number, // 1, 2, 3 (months)
+  program: anchor.Program,
+  connection: Connection,
+  stakedSeed?: number // Seed finding may take long time
+) => {
+  const userAddress = wallet.publicKey;
+
+  const [globalPool] = PublicKey.findProgramAddressSync(
+    [Buffer.from(GLOBAL_AUTHORITY_SEED)],
+    program.programId
+  );
+
+  const rewardVault = await getAssociatedTokenAccount(globalPool, REWARD_MINT);
+  const userRewardAccount = await getAssociatedTokenAccount(
+    userAddress,
+    REWARD_MINT
+  );
+
+  const [userPool] = PublicKey.findProgramAddressSync(
+    [Buffer.from(USER_POOL_SEED), userAddress.toBytes()],
+    program.programId
+  );
+
+  const seed = stakedSeed
+    ? stakedSeed
+    : await findSeedFromMint(nftMint, userAddress, program);
+
+  if (!seed) {
+    throw 'could not find staked pda seed';
+  }
+
+  const depositState = await findNftDepositKey(
+    nftMint,
+    seed,
+    program.programId
+  );
+
+  const tx = new Transaction();
+
+  const txId = await program.methods
+    .restakePnft(new anchor.BN(seed), stakingPeriod)
     .accounts({
       payer: wallet.publicKey,
       user: userAddress,
@@ -460,6 +530,7 @@ export const findAllDeposits = async (
     data.stakedTime = data.stakedTime.toNumber();
     data.lastClaimed = data.lastClaimed.toNumber();
     data.seed = data.seed.toNumber();
+    data.stakingPeriod = data.stakingPeriod.toNumber();
     return {
       key: poolAcc.pubkey.toBase58(),
       data,

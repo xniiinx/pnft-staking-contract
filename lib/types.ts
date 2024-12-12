@@ -10,7 +10,8 @@ export interface GlobalPool {
 export interface UserPool {
   user: PublicKey;
   depositCount: anchor.BN;
-  extra: anchor.BN;
+  historicalReward: anchor.BN;
+  lastClaimedTime: anchor.BN;
 }
 
 export interface NftDeposit {
@@ -19,6 +20,7 @@ export interface NftDeposit {
   stakedTime: anchor.BN;
   lastClaimed: anchor.BN;
   seed: anchor.BN;
+  stakingPeriod: anchor.BN;
   extra: anchor.BN;
 }
 

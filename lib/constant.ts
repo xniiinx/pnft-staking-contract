@@ -12,3 +12,5 @@ export const PROGRAM_ID = new PublicKey(
 export const REWARD_MINT = new PublicKey(
   '29tmHctWRkTnkrKmRhKtUbMS3NxLzhGtpeDs2b9PXkDR'
 );
+
+export const MONKAI_COLLECTION = '2ybyMgoBNrwkXf5JpUrcK1nipqogJiXfBdpvzcuh5sne';

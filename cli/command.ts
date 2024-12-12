@@ -11,6 +11,7 @@ import {
   getUserInfo,
   getAllDeposits,
   claimReward,
+  restakePnft,
 } from './scripts';
 
 // program.version('0.0.1');
@@ -43,7 +44,7 @@ programCommand('init')
   });
 
 programCommand('change-admin')
-  .option('-a, --new_admin <string>', 'new admin address')
+  .requiredOption('-a, --new_admin <string>', 'new admin address')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   .action(async (directory, cmd) => {
     const { env, keypair, rpc, new_admin } = cmd.opts();
@@ -53,37 +54,29 @@ programCommand('change-admin')
     console.log('RPC URL:', rpc);
     await setClusterConfig(env, keypair, rpc);
 
-    if (new_admin === undefined) {
-      console.log('Error New Admin Input');
-      return;
-    }
-
     //  update global info
     await changeAdmin(new_admin);
   });
 
 programCommand('lock')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .option('-m, --mint <string>')
+  .requiredOption('-m, --mint <string>')
+  .requiredOption('-p, --period <number>')
   .action(async (directory, cmd) => {
-    const { env, keypair, rpc, mint } = cmd.opts();
+    const { env, keypair, rpc, mint, period } = cmd.opts();
 
     console.log('Solana Cluster:', env);
     console.log('Keypair Path:', keypair);
     console.log('RPC URL:', rpc);
 
     await setClusterConfig(env, keypair, rpc);
-    if (mint === undefined) {
-      console.log('Error token amount Input');
-      return;
-    }
 
-    await lockPnft(new PublicKey(mint));
+    await lockPnft(new PublicKey(mint), Number(period));
   });
 
 programCommand('unlock')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .option('-m, --mint <string>')
+  .requiredOption('-m, --mint <string>')
   .option('-o, --owner <string>') // nft owner address if force unstaking from admin
   .action(async (directory, cmd) => {
     const { env, keypair, rpc, mint, owner } = cmd.opts();
@@ -93,10 +86,6 @@ programCommand('unlock')
     console.log('RPC URL:', rpc);
 
     await setClusterConfig(env, keypair, rpc);
-    if (mint === undefined) {
-      console.log('Error token amount Input');
-      return;
-    }
 
     await unlockPnft(
       new PublicKey(mint),
@@ -104,10 +93,25 @@ programCommand('unlock')
     );
   });
 
+programCommand('restake')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  .requiredOption('-m, --mint <string>')
+  .requiredOption('-p, --period <number>')
+  .action(async (directory, cmd) => {
+    const { env, keypair, rpc, mint, period } = cmd.opts();
+
+    console.log('Solana Cluster:', env);
+    console.log('Keypair Path:', keypair);
+    console.log('RPC URL:', rpc);
+
+    await setClusterConfig(env, keypair, rpc);
+
+    await restakePnft(new PublicKey(mint), Number(period));
+  });
+
 programCommand('claim')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .option('-m, --mint <string>')
-  .option('-o, --owner <string>') // nft owner address if force unstaking from admin
+  .requiredOption('-m, --mint <string>')
   .action(async (directory, cmd) => {
     const { env, keypair, rpc, mint, owner } = cmd.opts();
 
@@ -116,20 +120,15 @@ programCommand('claim')
     console.log('RPC URL:', rpc);
 
     await setClusterConfig(env, keypair, rpc);
-    if (mint === undefined) {
-      console.log('Error token amount Input');
-      return;
-    }
 
     await claimReward(
       new PublicKey(mint),
-      !owner ? undefined : new PublicKey(owner)
     );
   });
 
 programCommand('user-status')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .option('-a, --user_address <string>')
+  .requiredOption('-a, --user_address <string>')
   .action(async (directory, cmd) => {
     const { env, keypair, rpc, user_address } = cmd.opts();
 
@@ -144,7 +143,7 @@ programCommand('user-status')
 
 programCommand('get-deposits')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .option('-a, --user_address <string>')
+  .requiredOption('-a, --user_address <string>')
   .action(async (directory, cmd) => {
     const { env, keypair, rpc, user_address } = cmd.opts();
 
