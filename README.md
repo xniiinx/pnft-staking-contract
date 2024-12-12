@@ -44,9 +44,6 @@ The program address will default to this keypair (override with --program-id):
 7. `anchor build` again
 8. `solana program deploy ./target/deploy/staking.so`
 
-<p align = "center">
-Then, you can enjoy this program 
-</p>
 </br>
 
 ## How to use?
