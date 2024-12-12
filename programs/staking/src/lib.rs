@@ -36,8 +36,8 @@ pub mod staking {
     /**
      * User can lock pNFTs from specific collection
      */
-    pub fn lock_pnft(ctx: Context<LockPNFT>, seed: u64) -> Result<()> {
-        lock_pnft::lock_pnft_handler(ctx, seed)
+    pub fn lock_pnft(ctx: Context<LockPNFT>, seed: u64, staking_period: u8) -> Result<()> {
+        lock_pnft::lock_pnft_handler(ctx, seed, staking_period)
     }
 
     /**
@@ -52,5 +52,12 @@ pub mod staking {
      */
     pub fn claim_reward(ctx: Context<ClaimReward>, seed: u64) -> Result<()> {
         claim_reward::claim_reward_handler(ctx, seed)
+    }
+    
+    /**
+     * User can continue reward generating after staking period end
+     */
+    pub fn restake_pnft(ctx: Context<RestakePNFT>, seed: u64, staking_period: u8) -> Result<()> {
+        restake_pnft::restake_pnft_handler(ctx, seed, staking_period)
     }
 }

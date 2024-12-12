@@ -14,12 +14,12 @@ pub enum StakingError {
     InvalidCollection,
     #[msg("Can not parse creators in metadata")]
     MetadataCreatorParseError,
-    #[msg("Insufficient Reward Vault Balance")]
-    LackVaultBalance,
+    #[msg("Unable to withdraw before lock period ends")]
+    UnableWithdraw,
     #[msg("NFT Owner key mismatch")]
     InvalidOwner,
     #[msg("No Matching NFT to withdraw")]
     InvalidNFTAddress,
-    #[msg("Reward is disabled")]
-    DisabledReward,
+    #[msg("Invalid staking period input")]
+    InvalidStakingPeriod,
 }

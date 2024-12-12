@@ -6,6 +6,8 @@ pub mod init_user;
 pub use init_user::*;
 pub mod lock_pnft;
 pub use lock_pnft::*;
+pub mod restake_pnft;
+pub use restake_pnft::*;
 pub mod transfer_admin;
 pub use transfer_admin::*;
 pub mod unlock_pnft;

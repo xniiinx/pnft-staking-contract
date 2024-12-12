@@ -65,13 +65,21 @@ pub struct LockPNFT<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn lock_pnft_handler(ctx: Context<LockPNFT>, seed: u64) -> Result<()> {
+pub fn lock_pnft_handler(ctx: Context<LockPNFT>, seed: u64, staking_period: u8) -> Result<()> {
     let global_pool = &mut ctx.accounts.global_pool;
     let user_pool = &mut ctx.accounts.user_pool;
     let deposit_state = &mut ctx.accounts.deposit_state;
 
     // Check user pool owner matched with signed user
     require!(user_pool.user.eq(&ctx.accounts.user.key()), StakingError::InvalidOwner);
+
+    // Validate staking period
+    let staking_duration: i64 = match staking_period {
+        1 => DAY * 30, // 1 month
+        2 => DAY * 60, // 2 months
+        3 => DAY * 90, // 3 months
+        _ => return Err(StakingError::InvalidStakingPeriod.into())
+    };
 
     // Verify metadata is legit
     let nft_metadata = Metadata::safe_deserialize(
@@ -147,8 +155,11 @@ pub fn lock_pnft_handler(ctx: Context<LockPNFT>, seed: u64) -> Result<()> {
     deposit_state.seed = seed;
     deposit_state.staked_time = timestamp;
     deposit_state.last_claimed = timestamp;
+    deposit_state.staking_period = staking_duration;
 
     user_pool.deposit_count += 1;
+    user_pool.last_claimed_time = timestamp;
+
     global_pool.total_staked_count += 1;
 
     Ok(())

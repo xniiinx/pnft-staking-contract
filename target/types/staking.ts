@@ -184,6 +184,10 @@ export type Staking = {
         {
           "name": "seed",
           "type": "u64"
+        },
+        {
+          "name": "stakingPeriod",
+          "type": "u8"
         }
       ]
     },
@@ -395,6 +399,84 @@ export type Staking = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "restakePnft",
+      "docs": [
+        "* User can continue reward generating after staking period end"
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "user",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "globalPool",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "rewardMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "rewardVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "userRewardAccount",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "userPool",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "tokenMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "depositState",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "associatedTokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "seed",
+          "type": "u64"
+        },
+        {
+          "name": "stakingPeriod",
+          "type": "u8"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -432,8 +514,12 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "extra",
-            "type": "u128"
+            "name": "historicalReward",
+            "type": "u64"
+          },
+          {
+            "name": "lastClaimedTime",
+            "type": "i64"
           }
         ]
       }
@@ -464,8 +550,12 @@ export type Staking = {
             "type": "u64"
           },
           {
+            "name": "stakingPeriod",
+            "type": "i64"
+          },
+          {
             "name": "extra",
-            "type": "u128"
+            "type": "u64"
           }
         ]
       }
@@ -504,8 +594,8 @@ export type Staking = {
     },
     {
       "code": 6006,
-      "name": "LackVaultBalance",
-      "msg": "Insufficient Reward Vault Balance"
+      "name": "UnableWithdraw",
+      "msg": "Unable to withdraw before lock period ends"
     },
     {
       "code": 6007,
@@ -519,8 +609,8 @@ export type Staking = {
     },
     {
       "code": 6009,
-      "name": "DisabledReward",
-      "msg": "Reward is disabled"
+      "name": "InvalidStakingPeriod",
+      "msg": "Invalid staking period input"
     }
   ]
 };
@@ -711,6 +801,10 @@ export const IDL: Staking = {
         {
           "name": "seed",
           "type": "u64"
+        },
+        {
+          "name": "stakingPeriod",
+          "type": "u8"
         }
       ]
     },
@@ -922,6 +1016,84 @@ export const IDL: Staking = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "restakePnft",
+      "docs": [
+        "* User can continue reward generating after staking period end"
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "user",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "globalPool",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "rewardMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "rewardVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "userRewardAccount",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "userPool",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "tokenMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "depositState",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "associatedTokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "seed",
+          "type": "u64"
+        },
+        {
+          "name": "stakingPeriod",
+          "type": "u8"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -959,8 +1131,12 @@ export const IDL: Staking = {
             "type": "u64"
           },
           {
-            "name": "extra",
-            "type": "u128"
+            "name": "historicalReward",
+            "type": "u64"
+          },
+          {
+            "name": "lastClaimedTime",
+            "type": "i64"
           }
         ]
       }
@@ -991,8 +1167,12 @@ export const IDL: Staking = {
             "type": "u64"
           },
           {
+            "name": "stakingPeriod",
+            "type": "i64"
+          },
+          {
             "name": "extra",
-            "type": "u128"
+            "type": "u64"
           }
         ]
       }
@@ -1031,8 +1211,8 @@ export const IDL: Staking = {
     },
     {
       "code": 6006,
-      "name": "LackVaultBalance",
-      "msg": "Insufficient Reward Vault Balance"
+      "name": "UnableWithdraw",
+      "msg": "Unable to withdraw before lock period ends"
     },
     {
       "code": 6007,
@@ -1046,8 +1226,8 @@ export const IDL: Staking = {
     },
     {
       "code": 6009,
-      "name": "DisabledReward",
-      "msg": "Reward is disabled"
+      "name": "InvalidStakingPeriod",
+      "msg": "Invalid staking period input"
     }
   ]
 };

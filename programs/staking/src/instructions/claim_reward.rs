@@ -113,5 +113,8 @@ pub fn claim_reward_handler(ctx: Context<ClaimReward>, _seed: u64) -> Result<()>
         reward,
     )?;
 
+    user_pool.historical_reward += reward;
+    user_pool.last_claimed_time = timestamp;
+
     Ok(())
 }

@@ -105,6 +105,14 @@ pub fn unlock_pnft_handler(ctx: Context<UnlockPNFT>, _seed: u64) -> Result<()> {
         StakingError::InvalidNFTAddress
     );
 
+    let timestamp = Clock::get()?.unix_timestamp;
+    
+    // Vaildate locking period
+    require!(
+        deposit_state.staked_time + deposit_state.staking_period <= timestamp,
+        StakingError::UnableWithdraw
+    );
+
     let seeds = &[GLOBAL_AUTHORITY_SEED.as_bytes(), &[ctx.bumps.global_pool]];
     let delegate_seeds = &[&seeds[..]];
 
@@ -142,7 +150,6 @@ pub fn unlock_pnft_handler(ctx: Context<UnlockPNFT>, _seed: u64) -> Result<()> {
         .authorization_rules(Some(ctx.accounts.auth_rules.as_ref()))
         .invoke()?;
 
-    let timestamp = Clock::get()?.unix_timestamp;
     let reward = deposit_state.get_reward(timestamp);
     msg!("{} reward generated", reward);
 
@@ -162,6 +169,9 @@ pub fn unlock_pnft_handler(ctx: Context<UnlockPNFT>, _seed: u64) -> Result<()> {
 
     // Validate if the nft staking exist and remove it
     user_pool.deposit_count -= 1;
+    user_pool.historical_reward += reward;
+    user_pool.last_claimed_time = timestamp;
+
     global_pool.total_staked_count -= 1;
 
     Ok(())
