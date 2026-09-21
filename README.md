@@ -119,4 +119,4 @@ Reward per day should be token amount in decimal expected to receive everyday
 ```js
    yarn script user-status -a <USER_ADDRESS>
 ```
-
+ 
